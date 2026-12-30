@@ -1,0 +1,17 @@
+Limit  (cost=322.67..322.70 rows=12 width=143) (actual time=3.022..3.025 rows=12 loops=1)
+  Buffers: shared hit=233
+  ->  Sort  (cost=322.67..326.71 rows=1618 width=143) (actual time=3.021..3.022 rows=12 loops=1)
+        Sort Key: name, id
+        Sort Method: top-N heapsort  Memory: 30kB
+        Buffers: shared hit=233
+        ->  Bitmap Heap Scan on products  (cost=47.35..285.58 rows=1618 width=143) (actual time=0.549..2.801 rows=1667 loops=1)
+              Recheck Cond: (((name)::text ~~* '%studio%'::text) AND active)
+              Heap Blocks: exact=218
+              Buffers: shared hit=227
+              ->  Bitmap Index Scan on products_name_trgm_idx  (cost=0.00..46.95 rows=1618 width=0) (actual time=0.513..0.513 rows=1667 loops=1)
+                    Index Cond: ((name)::text ~~* '%studio%'::text)
+                    Buffers: shared hit=9
+Planning:
+  Buffers: shared hit=181
+Planning Time: 1.303 ms
+Execution Time: 3.110 ms

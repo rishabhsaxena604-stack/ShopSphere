@@ -1,0 +1,133 @@
+{
+  "method": "Real HTTP to order service; real Kafka saga; real PostgreSQL and Redis; gateway bypassed",
+  "orders": 30,
+  "concurrency": 10,
+  "confirmed": 30,
+  "failed": 0,
+  "elapsed_s": 7.613,
+  "confirmed_per_s": 3.941,
+  "median_terminal_ms": 1892.218,
+  "p95_terminal_ms": 3634.11,
+  "individual": [
+    {
+      "status": "CONFIRMED",
+      "seconds": 3.1215958289999435
+    },
+    {
+      "status": "CONFIRMED",
+      "seconds": 1.9379982989999007
+    },
+    {
+      "status": "CONFIRMED",
+      "seconds": 3.124216875000002
+    },
+    {
+      "status": "CONFIRMED",
+      "seconds": 3.5825821119999546
+    },
+    {
+      "status": "CONFIRMED",
+      "seconds": 3.6341095729999324
+    },
+    {
+      "status": "CONFIRMED",
+      "seconds": 3.375487771000053
+    },
+    {
+      "status": "CONFIRMED",
+      "seconds": 2.9944111299998895
+    },
+    {
+      "status": "CONFIRMED",
+      "seconds": 3.6350175589998344
+    },
+    {
+      "status": "CONFIRMED",
+      "seconds": 4.254279724999833
+    },
+    {
+      "status": "CONFIRMED",
+      "seconds": 3.623960646999876
+    },
+    {
+      "status": "CONFIRMED",
+      "seconds": 2.3494138779999503
+    },
+    {
+      "status": "CONFIRMED",
+      "seconds": 1.7085290350000832
+    },
+    {
+      "status": "CONFIRMED",
+      "seconds": 2.0468370409998897
+    },
+    {
+      "status": "CONFIRMED",
+      "seconds": 1.6990619540001717
+    },
+    {
+      "status": "CONFIRMED",
+      "seconds": 1.7228662859999986
+    },
+    {
+      "status": "CONFIRMED",
+      "seconds": 1.6833201069998722
+    },
+    {
+      "status": "CONFIRMED",
+      "seconds": 1.6071201150000434
+    },
+    {
+      "status": "CONFIRMED",
+      "seconds": 1.5873744079999597
+    },
+    {
+      "status": "CONFIRMED",
+      "seconds": 2.4395192419999603
+    },
+    {
+      "status": "CONFIRMED",
+      "seconds": 1.510048278999875
+    },
+    {
+      "status": "CONFIRMED",
+      "seconds": 1.8946766579999803
+    },
+    {
+      "status": "CONFIRMED",
+      "seconds": 1.8469712460000665
+    },
+    {
+      "status": "CONFIRMED",
+      "seconds": 1.8111237109999365
+    },
+    {
+      "status": "CONFIRMED",
+      "seconds": 1.8288985379999758
+    },
+    {
+      "status": "CONFIRMED",
+      "seconds": 1.8116249540000808
+    },
+    {
+      "status": "CONFIRMED",
+      "seconds": 1.8948997569998483
+    },
+    {
+      "status": "CONFIRMED",
+      "seconds": 1.8897590479998598
+    },
+    {
+      "status": "CONFIRMED",
+      "seconds": 1.853291039000169
+    },
+    {
+      "status": "CONFIRMED",
+      "seconds": 1.8055179629998293
+    },
+    {
+      "status": "CONFIRMED",
+      "seconds": 1.3645940259998497
+    }
+  ]
+}

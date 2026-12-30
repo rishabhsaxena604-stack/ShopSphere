@@ -1,0 +1,17 @@
+CREATE TABLE products(id uuid PRIMARY KEY,name varchar(160) NOT NULL,category varchar(80) NOT NULL,description text NOT NULL,price numeric(12,2) NOT NULL CHECK(price>0),image text NOT NULL,active boolean NOT NULL DEFAULT true);
+CREATE INDEX products_category_price_idx ON products(category,price) WHERE active;
+CREATE INDEX products_name_lower_idx ON products(lower(name)) WHERE active;
+CREATE TABLE reviews(id uuid PRIMARY KEY,product_id uuid NOT NULL REFERENCES products(id),user_id uuid NOT NULL,rating int NOT NULL CHECK(rating BETWEEN 1 AND 5),comment varchar(1000) NOT NULL,created_at timestamptz DEFAULT now(),UNIQUE(product_id,user_id));
+CREATE INDEX reviews_product_idx ON reviews(product_id);
+INSERT INTO products VALUES('10000000-0000-0000-0000-000000000001','Studio Wireless Headphones','Electronics','Noise-isolating wireless headphones with soft memory foam cups.',12999,'/images/photo-1505740420928-5e560c06d30e.jpg',true);
+INSERT INTO products VALUES('10000000-0000-0000-0000-000000000002','Everyday Canvas Backpack','Accessories','Water-resistant canvas and padded laptop sleeve.',2499,'/images/photo-1553062407-98eeb64c6a62.jpg',true);
+INSERT INTO products VALUES('10000000-0000-0000-0000-000000000003','Cloud Runner Sneakers','Fashion','Lightweight cushioning for daily movement.',4499,'/images/photo-1542291026-7eec264c27ff.jpg',true);
+INSERT INTO products VALUES('10000000-0000-0000-0000-000000000004','Minimal Desk Lamp','Home','Warm focused light with adjustable angle.',3299,'/images/photo-1507473885765-e6ed057f782c.jpg',true);
+INSERT INTO products VALUES('10000000-0000-0000-0000-000000000005','Classic Analog Watch','Accessories','Timeless stainless steel design.',5999,'/images/photo-1523275335684-37898b6baf30.jpg',true);
+INSERT INTO products VALUES('10000000-0000-0000-0000-000000000006','Travel Camera','Electronics','Compact camera for everyday adventures.',38999,'/images/photo-1516035069371-29a1b244cc32.jpg',true);
+INSERT INTO products VALUES('10000000-0000-0000-0000-000000000007','Ceramic Coffee Set','Home','Hand-finished ceramics for slow mornings.',1799,'/images/photo-1514228742587-6b1558fcca3d.jpg',true);
+INSERT INTO products VALUES('10000000-0000-0000-0000-000000000008','Essential Cotton Tee','Fashion','Soft breathable cotton with a relaxed fit.',1199,'/images/photo-1521572163474-6864f9cf17ab.jpg',true);
+INSERT INTO products VALUES('10000000-0000-0000-0000-000000000009','Portable Speaker','Electronics','Rich wireless audio in a compact form.',4999,'/images/photo-1608043152269-423dbba4e7e1.jpg',true);
+INSERT INTO products VALUES('10000000-0000-0000-0000-000000000010','Leather Weekender','Accessories','Spacious travel bag with reinforced handles.',7499,'/images/photo-1553062407-98eeb64c6a62.jpg',true);
+INSERT INTO products VALUES('10000000-0000-0000-0000-000000000011','Modern Lounge Chair','Home','Contemporary comfort for a quiet corner.',14999,'/images/photo-1503602642458-232111445657.jpg',true);
+INSERT INTO products VALUES('10000000-0000-0000-0000-000000000012','Performance Trainers','Fashion','Supportive trainers for active days.',5499,'/images/photo-1608231387042-66d1773070a5.jpg',true);

@@ -1,0 +1,38 @@
+# Low-traffic demo profile; preserves all eight independently running services.
+# These caps are sizing estimates, not a validated production configuration.
+x-java: &java
+  mem_limit: 768m
+  environment:
+    JAVA_TOOL_OPTIONS: -Xms64m -Xmx400m -XX:ActiveProcessorCount=2
+    DB_POOL_SIZE: 5
+services:
+  gateway:
+    <<: *java
+  auth:
+    <<: *java
+  catalog:
+    <<: *java
+  inventory:
+    <<: *java
+  cart:
+    <<: *java
+  order:
+    <<: *java
+  payment:
+    <<: *java
+  notification:
+    <<: *java
+  postgres:
+    mem_limit: 1024m
+  redis:
+    mem_limit: 384m
+  kafka:
+    mem_limit: 1536m
+    environment:
+      KAFKA_HEAP_OPTS: -Xms256m -Xmx512m
+  frontend:
+    mem_limit: 128m
+  prometheus:
+    mem_limit: 512m
+  grafana:
+    mem_limit: 512m

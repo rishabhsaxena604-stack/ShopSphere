@@ -1,0 +1,8 @@
+package com.shopsphere.payment;
+import java.util.*;import java.math.BigDecimal;import java.time.*;import jakarta.validation.Valid;import jakarta.validation.constraints.*;import org.springframework.web.bind.annotation.*;import org.springframework.jdbc.core.JdbcTemplate;import org.springframework.transaction.annotation.Transactional;import org.springframework.security.core.annotation.AuthenticationPrincipal;import org.springframework.security.oauth2.jwt.Jwt;import org.springframework.beans.factory.annotation.Value;import com.shopsphere.common.*;import static com.shopsphere.common.Support.*;
+import org.springframework.kafka.annotation.KafkaListener;
+@RestController public class PaymentController{
+ final JdbcTemplate db;final EventBus events;PaymentController(JdbcTemplate db,EventBus events){this.db=db;this.events=events;}
+ @KafkaListener(topics="${shop.event-topic}") @Transactional public void consume(String raw){Event e=events.parse(raw);if(!e.type().equals("InventoryReserved")||!events.claim(e))return;boolean success="SANDBOX_SUCCESS".equals(e.paymentMode());db.update("INSERT INTO payments(order_id,user_id,amount,status,reference) VALUES(?,?,?,?,?)",e.orderId(),e.userId(),e.total(),success?"COMPLETED":"FAILED",UUID.randomUUID());events.emit(e.next(success?"PaymentCompleted":"PaymentFailed"));}
+ @GetMapping("/api/payments/{id}") Object payment(@PathVariable UUID id,@AuthenticationPrincipal Jwt j){return db.queryForList("SELECT order_id,amount,status,reference FROM payments WHERE order_id=? AND user_id=?",id,uid(j)).stream().findFirst().orElseThrow(()->missing("Payment pending or not found"));}
+}

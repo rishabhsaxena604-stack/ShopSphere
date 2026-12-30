@@ -1,0 +1,1 @@
+PASS: registration, login, role separation, addresses, wishlist, cart, idempotency, success/failure saga, reviews, refresh

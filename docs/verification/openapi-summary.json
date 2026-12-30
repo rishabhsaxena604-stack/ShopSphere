@@ -1,0 +1,30 @@
+{
+  "inventory": {
+    "openapi": "3.1.0",
+    "paths": 1
+  },
+  "catalog": {
+    "openapi": "3.1.0",
+    "paths": 6
+  },
+  "order": {
+    "openapi": "3.1.0",
+    "paths": 5
+  },
+  "cart": {
+    "openapi": "3.1.0",
+    "paths": 4
+  },
+  "payment": {
+    "openapi": "3.1.0",
+    "paths": 1
+  },
+  "notification": {
+    "openapi": "3.1.0",
+    "paths": 2
+  },
+  "auth": {
+    "openapi": "3.1.0",
+    "paths": 8
+  }
+}

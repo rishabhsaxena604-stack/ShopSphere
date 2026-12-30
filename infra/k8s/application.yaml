@@ -1,0 +1,430 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: shopsphere
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: shop-config
+  namespace: shopsphere
+data:
+  DB_HOST: REPLACE_RDS_ENDPOINT
+  DB_USER: shopsphere
+  KAFKA_SERVERS: REPLACE_MSK_BOOTSTRAP
+  REDIS_HOST: REPLACE_ELASTICACHE_ENDPOINT
+  CATALOG_URL: http://catalog:8080
+  CORS_ORIGIN: https://REPLACE_DOMAIN
+  CACHE_ENABLED: "true"
+  CACHE_TTL: "120"
+  S3_BUCKET: REPLACE_BUCKET
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: gateway
+  namespace: shopsphere
+spec:
+  replicas: 2
+  selector:
+    matchLabels: {app: gateway}
+  template:
+    metadata:
+      labels: {app: gateway}
+    spec:
+      containers:
+        - name: gateway
+          image: REPLACE_ECR/gateway:REPLACE_TAG
+          ports: [{containerPort: 8080}]
+          resources:
+            requests: {cpu: 100m, memory: 384Mi}
+            limits: {cpu: '1', memory: 768Mi}
+          envFrom:
+            - configMapRef: {name: shop-config}
+            - secretRef: {name: shop-secrets}
+          readinessProbe:
+            httpGet: {path: /actuator/health, port: 8080}
+            initialDelaySeconds: 20
+            periodSeconds: 10
+          livenessProbe:
+            httpGet: {path: /actuator/health/liveness, port: 8080}
+            initialDelaySeconds: 45
+            periodSeconds: 15
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: gateway
+  namespace: shopsphere
+spec:
+  selector: {app: gateway}
+  ports: [{port: 8080, targetPort: 8080}]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: auth
+  namespace: shopsphere
+spec:
+  replicas: 2
+  selector:
+    matchLabels: {app: auth}
+  template:
+    metadata:
+      labels: {app: auth}
+    spec:
+      containers:
+        - name: auth
+          image: REPLACE_ECR/auth:REPLACE_TAG
+          ports: [{containerPort: 8080}]
+          resources:
+            requests: {cpu: 100m, memory: 384Mi}
+            limits: {cpu: '1', memory: 768Mi}
+          envFrom:
+            - configMapRef: {name: shop-config}
+            - secretRef: {name: shop-secrets}
+          env:
+            - name: DB_URL
+              value: jdbc:postgresql://$(DB_HOST):5432/auth?sslmode=require
+          readinessProbe:
+            httpGet: {path: /actuator/health, port: 8080}
+            initialDelaySeconds: 20
+            periodSeconds: 10
+          livenessProbe:
+            httpGet: {path: /actuator/health/liveness, port: 8080}
+            initialDelaySeconds: 45
+            periodSeconds: 15
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: auth
+  namespace: shopsphere
+spec:
+  selector: {app: auth}
+  ports: [{port: 8080, targetPort: 8080}]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: catalog
+  namespace: shopsphere
+spec:
+  replicas: 2
+  selector:
+    matchLabels: {app: catalog}
+  template:
+    metadata:
+      labels: {app: catalog}
+    spec:
+      containers:
+        - name: catalog
+          image: REPLACE_ECR/catalog:REPLACE_TAG
+          ports: [{containerPort: 8080}]
+          resources:
+            requests: {cpu: 100m, memory: 384Mi}
+            limits: {cpu: '1', memory: 768Mi}
+          envFrom:
+            - configMapRef: {name: shop-config}
+            - secretRef: {name: shop-secrets}
+          env:
+            - name: DB_URL
+              value: jdbc:postgresql://$(DB_HOST):5432/catalog?sslmode=require
+          readinessProbe:
+            httpGet: {path: /actuator/health, port: 8080}
+            initialDelaySeconds: 20
+            periodSeconds: 10
+          livenessProbe:
+            httpGet: {path: /actuator/health/liveness, port: 8080}
+            initialDelaySeconds: 45
+            periodSeconds: 15
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: catalog
+  namespace: shopsphere
+spec:
+  selector: {app: catalog}
+  ports: [{port: 8080, targetPort: 8080}]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: inventory
+  namespace: shopsphere
+spec:
+  replicas: 2
+  selector:
+    matchLabels: {app: inventory}
+  template:
+    metadata:
+      labels: {app: inventory}
+    spec:
+      containers:
+        - name: inventory
+          image: REPLACE_ECR/inventory:REPLACE_TAG
+          ports: [{containerPort: 8080}]
+          resources:
+            requests: {cpu: 100m, memory: 384Mi}
+            limits: {cpu: '1', memory: 768Mi}
+          envFrom:
+            - configMapRef: {name: shop-config}
+            - secretRef: {name: shop-secrets}
+          env:
+            - name: DB_URL
+              value: jdbc:postgresql://$(DB_HOST):5432/inventory?sslmode=require
+          readinessProbe:
+            httpGet: {path: /actuator/health, port: 8080}
+            initialDelaySeconds: 20
+            periodSeconds: 10
+          livenessProbe:
+            httpGet: {path: /actuator/health/liveness, port: 8080}
+            initialDelaySeconds: 45
+            periodSeconds: 15
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: inventory
+  namespace: shopsphere
+spec:
+  selector: {app: inventory}
+  ports: [{port: 8080, targetPort: 8080}]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: cart
+  namespace: shopsphere
+spec:
+  replicas: 2
+  selector:
+    matchLabels: {app: cart}
+  template:
+    metadata:
+      labels: {app: cart}
+    spec:
+      containers:
+        - name: cart
+          image: REPLACE_ECR/cart:REPLACE_TAG
+          ports: [{containerPort: 8080}]
+          resources:
+            requests: {cpu: 100m, memory: 384Mi}
+            limits: {cpu: '1', memory: 768Mi}
+          envFrom:
+            - configMapRef: {name: shop-config}
+            - secretRef: {name: shop-secrets}
+          env:
+            - name: DB_URL
+              value: jdbc:postgresql://$(DB_HOST):5432/cart?sslmode=require
+          readinessProbe:
+            httpGet: {path: /actuator/health, port: 8080}
+            initialDelaySeconds: 20
+            periodSeconds: 10
+          livenessProbe:
+            httpGet: {path: /actuator/health/liveness, port: 8080}
+            initialDelaySeconds: 45
+            periodSeconds: 15
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: cart
+  namespace: shopsphere
+spec:
+  selector: {app: cart}
+  ports: [{port: 8080, targetPort: 8080}]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: order
+  namespace: shopsphere
+spec:
+  replicas: 2
+  selector:
+    matchLabels: {app: order}
+  template:
+    metadata:
+      labels: {app: order}
+    spec:
+      containers:
+        - name: order
+          image: REPLACE_ECR/order:REPLACE_TAG
+          ports: [{containerPort: 8080}]
+          resources:
+            requests: {cpu: 100m, memory: 384Mi}
+            limits: {cpu: '1', memory: 768Mi}
+          envFrom:
+            - configMapRef: {name: shop-config}
+            - secretRef: {name: shop-secrets}
+          env:
+            - name: DB_URL
+              value: jdbc:postgresql://$(DB_HOST):5432/order?sslmode=require
+          readinessProbe:
+            httpGet: {path: /actuator/health, port: 8080}
+            initialDelaySeconds: 20
+            periodSeconds: 10
+          livenessProbe:
+            httpGet: {path: /actuator/health/liveness, port: 8080}
+            initialDelaySeconds: 45
+            periodSeconds: 15
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: order
+  namespace: shopsphere
+spec:
+  selector: {app: order}
+  ports: [{port: 8080, targetPort: 8080}]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: payment
+  namespace: shopsphere
+spec:
+  replicas: 2
+  selector:
+    matchLabels: {app: payment}
+  template:
+    metadata:
+      labels: {app: payment}
+    spec:
+      containers:
+        - name: payment
+          image: REPLACE_ECR/payment:REPLACE_TAG
+          ports: [{containerPort: 8080}]
+          resources:
+            requests: {cpu: 100m, memory: 384Mi}
+            limits: {cpu: '1', memory: 768Mi}
+          envFrom:
+            - configMapRef: {name: shop-config}
+            - secretRef: {name: shop-secrets}
+          env:
+            - name: DB_URL
+              value: jdbc:postgresql://$(DB_HOST):5432/payment?sslmode=require
+          readinessProbe:
+            httpGet: {path: /actuator/health, port: 8080}
+            initialDelaySeconds: 20
+            periodSeconds: 10
+          livenessProbe:
+            httpGet: {path: /actuator/health/liveness, port: 8080}
+            initialDelaySeconds: 45
+            periodSeconds: 15
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: payment
+  namespace: shopsphere
+spec:
+  selector: {app: payment}
+  ports: [{port: 8080, targetPort: 8080}]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: notification
+  namespace: shopsphere
+spec:
+  replicas: 2
+  selector:
+    matchLabels: {app: notification}
+  template:
+    metadata:
+      labels: {app: notification}
+    spec:
+      containers:
+        - name: notification
+          image: REPLACE_ECR/notification:REPLACE_TAG
+          ports: [{containerPort: 8080}]
+          resources:
+            requests: {cpu: 100m, memory: 384Mi}
+            limits: {cpu: '1', memory: 768Mi}
+          envFrom:
+            - configMapRef: {name: shop-config}
+            - secretRef: {name: shop-secrets}
+          env:
+            - name: DB_URL
+              value: jdbc:postgresql://$(DB_HOST):5432/notification?sslmode=require
+          readinessProbe:
+            httpGet: {path: /actuator/health, port: 8080}
+            initialDelaySeconds: 20
+            periodSeconds: 10
+          livenessProbe:
+            httpGet: {path: /actuator/health/liveness, port: 8080}
+            initialDelaySeconds: 45
+            periodSeconds: 15
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: notification
+  namespace: shopsphere
+spec:
+  selector: {app: notification}
+  ports: [{port: 8080, targetPort: 8080}]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: frontend
+  namespace: shopsphere
+spec:
+  replicas: 2
+  selector:
+    matchLabels: {app: frontend}
+  template:
+    metadata:
+      labels: {app: frontend}
+    spec:
+      containers:
+        - name: frontend
+          image: REPLACE_ECR/frontend:REPLACE_TAG
+          ports: [{containerPort: 80}]
+          resources:
+            requests: {cpu: 100m, memory: 64Mi}
+            limits: {cpu: '1', memory: 256Mi}
+          readinessProbe:
+            httpGet: {path: /, port: 80}
+            initialDelaySeconds: 20
+            periodSeconds: 10
+          livenessProbe:
+            httpGet: {path: /, port: 80}
+            initialDelaySeconds: 45
+            periodSeconds: 15
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: frontend
+  namespace: shopsphere
+spec:
+  selector: {app: frontend}
+  ports: [{port: 80, targetPort: 80}]
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: shopsphere
+  namespace: shopsphere
+  annotations:
+    alb.ingress.kubernetes.io/scheme: internet-facing
+    alb.ingress.kubernetes.io/target-type: ip
+    alb.ingress.kubernetes.io/listen-ports: '[{"HTTPS":443}]'
+    alb.ingress.kubernetes.io/certificate-arn: REPLACE_ACM_ARN
+spec:
+  ingressClassName: alb
+  rules:
+    - host: REPLACE_DOMAIN
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: frontend
+                port: {number: 80}

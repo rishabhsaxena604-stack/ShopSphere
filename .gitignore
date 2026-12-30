@@ -1,0 +1,9 @@
+.env
+**/target/
+**/node_modules/
+**/dist/
+*.log
+benchmarks/results/
+.idea/
+.vscode/
+.DS_Store

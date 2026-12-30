@@ -1,0 +1,6 @@
+Java compiler: OpenJDK 21.0.13.1, jdk.compiler/com.sun.tools.javac.Main
+Main sources: 26. Test sources: 8.
+Compiler options: -source 21 -target 21 -parameters -cp [downloaded dependency JARs].
+Main source compilation exit status: 0.
+Test source compilation exit status: 0 (unchecked-operation warning in EventBusTest).
+Maven reactor dependency download did not finish. This is independent Java compilation, not a Maven package receipt.

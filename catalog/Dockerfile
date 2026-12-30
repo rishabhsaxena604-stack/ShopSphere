@@ -1,0 +1,11 @@
+FROM maven:3.9.9-eclipse-temurin-21 AS build
+WORKDIR /build
+COPY . .
+RUN mvn -B -pl catalog -am package -DskipTests
+FROM eclipse-temurin:21-jre
+WORKDIR /app
+RUN groupadd -r shop && useradd -r -g shop shop
+COPY --from=build /build/catalog/target/catalog-1.0.0.jar app.jar
+USER shop
+EXPOSE 8080
+ENTRYPOINT ["java","-XX:MaxRAMPercentage=75","-jar","app.jar"]

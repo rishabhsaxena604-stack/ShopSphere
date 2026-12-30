@@ -1,0 +1,43 @@
+
+Thanks for using JUnit! Support its development at https://junit.org/sponsoring
+
+OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
+SLF4J(W): No SLF4J providers were found.
+SLF4J(W): Defaulting to no-operation (NOP) logger implementation
+SLF4J(W): See https://www.slf4j.org/codes.html#noProviders for further details.
+╷
+├─ JUnit Platform Suite ✔
+├─ JUnit Jupiter ✔
+│  ├─ EventBusTest ✔
+│  │  ├─ eventChainPreservesOrderAndCorrelation() ✔
+│  │  └─ duplicateEventClaimRejected() ✔
+│  ├─ SecurityConfigTest ✔
+│  │  ├─ shortSigningKeyRejected() ✔
+│  │  └─ signedTokenValidatesIssuerSubjectAndRoles() ✔
+│  ├─ InventoryConsumerTest ✔
+│  │  └─ insufficientInventoryCausesFailureWithoutMutatingStock() ✔
+│  ├─ NativeInventoryTest ✔
+│  │  └─ realPostgresSerializesReservationsAndReleasesOnlyOnce() ✔
+│  ├─ PaymentConsumerTest ✔
+│  │  └─ duplicatePaymentEventDoesNotCharge() ✔
+│  ├─ OrderConsumerTest ✔
+│  │  └─ paymentFailureTransitionsAndEmitsCompensation() ✔
+│  └─ CheckoutFingerprintTest ✔
+│     ├─ replayRejectsMismatchedFingerprint() ✔
+│     └─ canonicalDigestIgnoresItemOrderButDetectsChanges() ✔
+└─ JUnit Vintage ✔
+
+Test run finished after 3687 ms
+[        10 containers found      ]
+[         0 containers skipped    ]
+[        10 containers started    ]
+[         0 containers aborted    ]
+[        10 containers successful ]
+[         0 containers failed     ]
+[        10 tests found           ]
+[         0 tests skipped         ]
+[        10 tests started         ]
+[         0 tests aborted         ]
+[        10 tests successful      ]
+[         0 tests failed          ]
+
