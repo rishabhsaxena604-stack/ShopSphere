@@ -1,121 +1,651 @@
-# ShopSphere
-A production-oriented Java full-stack portfolio project — responsive storefront, role-based admin portal, independently deployable services and a Kafka checkout saga.
+# ShopSphere | Cloud-Native E-Commerce Microservices Platform
 
-> **Verification status:** this repository is a portfolio implementation, not a production-certified system. All eight services and real checkout were verified on native PostgreSQL, Redis and Kafka processes; Docker packaging and cloud deployment remain unverified. See [VERIFICATION.md](docs/VERIFICATION.md). No benchmark values are invented.
+**Enterprise-Inspired Architecture · Distributed Systems · Java Full Stack · Event-Driven Microservices**
 
-## Quick start
-Prerequisites: Docker Engine with Compose v2, sufficient memory (recommend 12–16 GB), and network access for container/dependency pulls.
+ShopSphere is a production-oriented, full-stack e-commerce portfolio platform designed to demonstrate modern software engineering practices, distributed system architecture, asynchronous event processing, secure API development, database optimization and cloud-native deployment readiness.
 
-```sh
-cp .env.example .env
-docker compose up -d --build
-docker compose ps
-```
-Open **http://localhost:3000**. Gateway: http://localhost:8080. Prometheus: http://localhost:9090. Grafana: http://localhost:3001 (admin / password from .env). First build can take several minutes. Wait for service startup, then register a customer or use the demo admin:
-- Email: admin@shopsphere.local
-- Password: AdminDemo123! (only when DEMO_ADMIN_PASSWORD is left at example value)
-- Customer: create your own account in the UI. No hard-coded customer token or card information.
+The platform comprises eight independently deployable services, a responsive customer storefront, a role-based administration portal and a Kafka-powered distributed checkout workflow.
 
-To stop: `docker compose down`. To reset all local data deliberately: `docker compose down -v` (destructive).
+Built to address real-world engineering challenges, ShopSphere demonstrates how modern e-commerce systems manage distributed transactions, concurrent inventory reservations, authentication, fault tolerance and data consistency across service boundaries.
 
-## Architecture
+---
+
+## 1. Project Highlights
+
+| Engineering Area | Implementation |
+|---|---|
+| Architecture | 8 independently deployable microservices |
+| Backend | Java 21, Spring Boot 3.4.5 |
+| Frontend | React 18, TypeScript, Tailwind CSS |
+| Event-Driven Architecture | Apache Kafka |
+| Distributed Transactions | Saga Orchestration |
+| Event Reliability | Transactional Outbox and Event Deduplication |
+| Security | JWT, Spring Security, RBAC |
+| Database | PostgreSQL 16, Database-per-Service Pattern |
+| Performance | Redis Caching and Rate Limiting |
+| Resilience | Resilience4j |
+| Infrastructure | Docker, Kubernetes, AWS Deployment Configuration |
+| CI/CD | Jenkins, Maven |
+| Observability | Prometheus, Grafana |
+| Testing | JUnit 5, Mockito, Testcontainers |
+| API Documentation | Swagger / OpenAPI 3 |
+
+---
+
+## 2. Engineering Achievements
+
+- Designed and implemented eight independently deployable services with clearly defined business responsibilities and isolated data ownership.
+- Developed a Kafka-based checkout Saga to coordinate distributed transactions across Order, Inventory, Payment and Notification services.
+- Implemented transactional outbox, idempotent event processing and compensating transactions to improve distributed workflow reliability.
+- Designed concurrency-safe inventory reservation mechanisms to reduce overselling risks during simultaneous checkout requests.
+- Implemented JWT-based authentication, refresh token rotation and role-based authorization for customer and administrative operations.
+- Achieved a measured **10.36% reduction in p95 product search latency** using Redis caching in local benchmark experiments.
+- Achieved **1.14× confirmed-order processing throughput** in native local benchmark trials.
+- Developed responsive customer and administrative interfaces using React, TypeScript and Tailwind CSS.
+- Prepared Docker Compose, Kubernetes, Jenkins and AWS deployment configurations for cloud-native deployment workflows.
+- Validated all eight services and end-to-end checkout workflows using native PostgreSQL, Redis and Kafka processes.
+
+---
+
+## 3. System Architecture
+
+ShopSphere follows a domain-oriented microservices architecture with synchronous REST communication for request-response operations and asynchronous Kafka messaging for distributed business workflows.
+
 ```mermaid
 flowchart LR
-  UI[React / Nginx] --> GW[API Gateway]
-  GW --> A[Auth / User]
-  GW --> P[Catalog]
-  GW --> C[Cart / Wishlist]
-  GW --> O[Orders]
-  GW --> I[Inventory]
-  GW --> Y[Payment]
-  GW --> N[Notification]
-  O -->|REST quote| P
-  P --> R[(Redis)]
-  GW --> R
-  O <--> K[(Kafka)]
-  I <--> K
-  Y <--> K
-  N <--> K
-  A --> ADB[(Auth DB)]
-  P --> PDB[(Catalog DB)]
-  C --> CDB[(Cart DB)]
-  O --> ODB[(Order DB)]
-  I --> IDB[(Inventory DB)]
-  Y --> YDB[(Payment DB)]
-  N --> NDB[(Notification DB)]
+    UI[React Storefront and Admin Portal] --> GW[API Gateway]
+
+    GW --> A[Authentication Service]
+    GW --> P[Product Catalog Service]
+    GW --> C[Cart Service]
+    GW --> O[Order Service]
+    GW --> I[Inventory Service]
+    GW --> Y[Payment Service]
+    GW --> N[Notification Service]
+
+    O -->|REST Quote| P
+
+    P --> R[(Redis)]
+    GW --> R
+
+    O <--> K[(Apache Kafka)]
+    I <--> K
+    Y <--> K
+    N <--> K
+
+    A --> ADB[(Auth DB)]
+    P --> PDB[(Catalog DB)]
+    C --> CDB[(Cart DB)]
+    O --> ODB[(Order DB)]
+    I --> IDB[(Inventory DB)]
+    Y --> YDB[(Payment DB)]
+    N --> NDB[(Notification DB)]
 ```
 
-| Runtime | Responsibility |
+### Architectural Principles
+
+- Separation of business responsibilities
+- Independent service deployment
+- Database-per-service ownership
+- Event-driven communication
+- Eventual consistency
+- Stateless API authentication
+- Fault-tolerant workflow design
+- Idempotent transaction processing
+- Infrastructure portability
+- Observability and maintainability
+
+Detailed documentation:
+
+- [System Architecture, ER Diagram and Sequence Diagrams](docs/ARCHITECTURE.md)
+- [REST API Documentation](docs/API.md)
+- [AWS Deployment Architecture](docs/AWS_DEPLOYMENT.md)
+
+---
+
+## 4. Microservices Overview
+
+| Microservice | Core Responsibilities |
 |---|---|
-| gateway | Routing, CORS, correlation IDs, Redis rate limiting |
-| auth | Register/login, refresh rotation, roles, profile, addresses |
-| catalog | JPA product entity, search/filter, reviews, Redis cache, product CRUD |
-| inventory | Concurrent reservation, compensation, admin stock/alerts |
-| cart | Persistent cart and wishlist |
-| order | Authoritative quotes, idempotent checkout, saga state and analytics |
-| payment | Deterministic sandbox payment (success/decline); no payment card data |
-| notification | Persistent in-app order notifications |
+| API Gateway | Centralized routing, CORS, correlation IDs and Redis-backed rate limiting |
+| Authentication & User Service | Registration, authentication, JWT, refresh token rotation, roles and address management |
+| Product Catalog Service | Product management, search, filtering, pagination, reviews and Redis caching |
+| Inventory Service | Concurrent stock reservations, compensation, stock management and inventory alerts |
+| Cart & Wishlist Service | Persistent shopping carts, wishlist management and quantity updates |
+| Order Service | Authoritative pricing, idempotent checkout, Saga coordination, order lifecycle and analytics |
+| Payment Service | Deterministic sandbox payment processing, success and failure simulation |
+| Notification Service | Persistent event-driven order notifications |
 
-See [architecture, ER diagram and sequence diagram](docs/ARCHITECTURE.md), [REST API](docs/API.md), and [AWS deployment](docs/AWS_DEPLOYMENT.md).
+Each business service maintains ownership of its respective database, reducing direct data coupling between domains.
 
-## Stack
-Java 21 · Spring Boot 3.4.5 · Spring Cloud 2024.0.1 · Spring Security · Spring Data JPA/Hibernate · JdbcTemplate · Flyway · PostgreSQL 16 · Redis 7 · Apache Kafka 3.9 · Resilience4j · React 18 · TypeScript · Tailwind CSS 3 · Maven · Docker · Kubernetes · Jenkins · Prometheus/Grafana · JUnit/Mockito/Testcontainers · OpenAPI 3.
+---
 
-## Features to demonstrate
-1. Browse and search seeded products, view details and reviews.
-2. Register, sign in and create a shipping address.
-3. Add items to wishlist/cart, adjust quantities, checkout with sandbox success.
-4. Poll order status as Kafka workflow completes; open order history and account notifications.
-5. Repeat checkout with sandbox payment failure; verify CANCELLED and inventory release.
-6. Sign in as admin, inspect revenue chart, stock alert filter, create/edit products, update shipping status and view customers.
+## 5. Distributed Checkout & Saga Pattern
 
-Images are downloaded from Unsplash and included locally for reproducible demo presentation; see [image credits](docs/IMAGE_CREDITS.md). They are illustrative, not brand representations.
+One of the primary engineering challenges addressed by ShopSphere is maintaining consistency across multiple independently operating services without relying on a single distributed ACID transaction.
 
-## Screenshots
-These screenshots were captured against the real running Java/Kafka/PostgreSQL stack. The admin revenue and order totals contain sandbox/demo and benchmark transactions, not actual sales.
+The checkout workflow uses Kafka-based Saga orchestration with compensating transactions.
 
-![Live desktop storefront](docs/screenshots/desktop.png)
+```mermaid
+sequenceDiagram
+    participant Customer
+    participant Order
+    participant Kafka
+    participant Inventory
+    participant Payment
+    participant Notification
 
-- [Mobile storefront](docs/screenshots/mobile.png)
-- [Cart](docs/screenshots/cart.png) · [Checkout](docs/screenshots/checkout.png) · [Confirmed order](docs/screenshots/confirmed-order.png)
-- [Admin analytics](docs/screenshots/admin-dashboard.png) · [Admin inventory](docs/screenshots/admin-inventory.png)
+    Customer->>Order: Submit checkout
+    Order->>Kafka: Publish reservation request
+    Kafka->>Inventory: Reserve inventory
+    Inventory->>Kafka: Reservation result
+    Kafka->>Order: Process reservation result
 
-Reproduce the browser workflow with `python3 scripts/browser_smoke.py` (install Playwright and Chromium first).
+    alt Inventory reserved
+        Order->>Kafka: Request payment
+        Kafka->>Payment: Process sandbox payment
+        Payment->>Kafka: Payment result
+        Kafka->>Order: Process payment result
 
-## Development and testing
-Java: `mvn -B clean verify` (Java 21 and Maven 3.9+). Testcontainers integration tests require Docker; they skip when unavailable. React: `cd frontend && npm ci && npm run build`. For dev with a running Gateway: `npm run dev`.
-- `python3 scripts/smoke.py` expects the real running stack.
-- See [benchmark protocol](benchmarks/README.md) for search p95 and checkout throughput experiments.
-- Swagger docs: forward a service port or access `/v3/api-docs` inside the network; route-specific details in docs/API.md.
-- Prometheus scrapes service actuators and Grafana loads a provisioned dashboard.
+        alt Payment successful
+            Order->>Kafka: Order confirmed
+            Kafka->>Notification: Create notification
+        else Payment failed
+            Order->>Kafka: Request inventory release
+            Kafka->>Inventory: Release reserved stock
+            Order->>Order: Cancel order
+        end
+    else Inventory unavailable
+        Order->>Order: Cancel order
+    end
+```
 
-## Performance evidence
-| Hypothesis | Measurement status |
+### Distributed System Reliability
+
+**Transactional Outbox Pattern**
+
+Persists business changes and outgoing event records within a local database transaction, reducing the risk of inconsistent database updates and event publication.
+
+**Idempotent Event Processing**
+
+Deduplicates previously processed events to protect business operations from duplicate execution under Kafka's at-least-once delivery model.
+
+**Compensating Transactions**
+
+Releases reserved inventory when sandbox payment processing fails, restoring stock consistency across service boundaries.
+
+**Concurrency Control**
+
+Protects inventory reservation operations against conflicting concurrent updates.
+
+**Idempotent Checkout**
+
+Uses request fingerprints and idempotency keys to prevent duplicate order creation and reject conflicting requests.
+
+---
+
+## 6. Technology Stack
+
+### Backend Engineering
+
+- Java 21
+- Spring Boot 3.4.5
+- Spring Cloud 2024.0.1
+- Spring Security
+- Spring Data JPA
+- Hibernate ORM
+- JdbcTemplate
+- RESTful APIs
+- Maven
+- Resilience4j
+
+### Frontend Engineering
+
+- React 18
+- TypeScript
+- Tailwind CSS 3
+- Responsive UI
+- Customer storefront
+- Administrative dashboard
+
+### Data & Messaging
+
+- PostgreSQL 16
+- Redis 7
+- Apache Kafka 3.9
+- Flyway Database Migrations
+- Database-per-Service Pattern
+- Transactional Outbox Pattern
+
+### DevOps & Cloud Infrastructure
+
+- Docker
+- Docker Compose
+- Kubernetes
+- Jenkins CI/CD
+- AWS EKS
+- AWS RDS
+- AWS MSK
+- AWS ElastiCache
+- AWS ECR
+- AWS S3
+- AWS Application Load Balancer
+
+AWS services represent the documented target deployment architecture rather than a verified live cloud environment.
+
+### Testing & Observability
+
+- JUnit 5
+- Mockito
+- Testcontainers
+- Playwright
+- Prometheus
+- Grafana
+- Swagger / OpenAPI 3
+- k6 Benchmark Protocol
+
+---
+
+## 7. Security Architecture
+
+ShopSphere implements application-level security controls across authentication, authorization and API access.
+
+- JWT-based access tokens
+- Refresh token rotation
+- Spring Security integration
+- Role-based access control
+- Protected administrative endpoints
+- Password-based authentication
+- Redis-backed API rate limiting
+- Request correlation IDs
+- Checkout request validation
+- Environment-based configuration
+
+The payment service operates exclusively in sandbox mode. No real payment card information is collected or processed.
+
+Production-grade TLS, asymmetric token signing, hardened secret management and formal security assessments remain future improvements.
+
+---
+
+## 8. Performance Engineering & Benchmark Results
+
+Performance experiments were conducted against the native local application stack using PostgreSQL, Redis and Kafka.
+
+| Performance Metric | Baseline | Optimized | Measured Improvement |
+|---|---:|---:|---:|
+| Product Search p95 Latency | 51.878 ms | 46.505 ms | **10.36% Reduction** |
+| Confirmed Order Throughput | 3.941 orders/sec | 4.483 orders/sec | **1.14× Throughput** |
+
+### Benchmark Methodology
+
+- Product search: 300 requests per experimental arm.
+- Checkout throughput: 30 confirmed orders per experimental arm.
+- Measurements collected from native local runtime processes.
+- Results represent controlled local experiments, not production-scale performance.
+
+The initial optimization hypotheses of approximately 40% latency reduction and 1.5× throughput were not achieved. The repository reports actual measured results rather than projected improvements.
+
+Raw measurements, SQL execution plans, methodology and limitations are available in:
+
+- [Performance Verification Report](docs/VERIFICATION.md)
+- [Benchmark Protocol](benchmarks/README.md)
+
+---
+
+## 9. Customer Storefront
+
+The customer-facing application provides a responsive e-commerce experience backed by real Java microservices.
+
+### Features
+
+- Customer registration and authentication
+- Product browsing and search
+- Category-based filtering
+- Product details and reviews
+- Persistent shopping cart
+- Wishlist management
+- Shipping address management
+- Sandbox checkout
+- Order confirmation and tracking
+- Order history
+- In-app notifications
+- Responsive desktop and mobile layouts
+
+### Desktop Experience
+
+![ShopSphere Desktop Storefront](docs/screenshots/desktop.png)
+
+### Additional Screenshots
+
+- [Mobile Storefront](docs/screenshots/mobile.png)
+- [Shopping Cart](docs/screenshots/cart.png)
+- [Checkout Experience](docs/screenshots/checkout.png)
+- [Confirmed Order](docs/screenshots/confirmed-order.png)
+
+---
+
+## 10. Administrative Portal
+
+The administrative portal provides role-protected business management functionality.
+
+### Administrative Capabilities
+
+- Revenue and order analytics
+- Product creation and modification
+- Inventory management
+- Low-stock alerts
+- Customer search and visibility
+- Order management
+- Shipping status updates
+
+### Admin Dashboard
+
+![ShopSphere Admin Dashboard](docs/screenshots/admin-dashboard.png)
+
+### Inventory Management
+
+![ShopSphere Inventory Management](docs/screenshots/admin-inventory.png)
+
+All displayed revenue and order metrics represent sandbox, demonstration or benchmark transactions rather than actual commercial sales.
+
+---
+
+## 11. Cloud-Native Deployment Architecture
+
+ShopSphere includes infrastructure configuration and deployment documentation for containerized and cloud-native environments.
+
+```mermaid
+flowchart TD
+    U[Users] --> ALB[AWS Application Load Balancer]
+    ALB --> EKS[Amazon EKS]
+
+    EKS --> F[React Frontend]
+    EKS --> G[API Gateway]
+    G --> M[Spring Boot Microservices]
+
+    M --> RDS[(Amazon RDS PostgreSQL)]
+    M --> REDIS[(Amazon ElastiCache)]
+    M <--> MSK[(Amazon MSK)]
+
+    S3[Amazon S3 Infrastructure]
+    J[Jenkins CI/CD] --> ECR[Amazon ECR]
+    ECR --> EKS
+
+    EKS --> P[Prometheus]
+    P --> GR[Grafana]
+```
+
+### Infrastructure Deliverables
+
+- Docker Compose configuration
+- Kubernetes deployment manifests
+- Jenkins pipeline configuration
+- AWS deployment documentation
+- S3 CloudFormation template
+- Environment-based configuration
+- Monitoring configuration
+- Secure deployment recommendations
+
+**Deployment status:** The diagram represents the intended AWS target architecture. External cloud provisioning and Docker packaging have not yet been verified.
+
+See [AWS Deployment Guide](docs/AWS_DEPLOYMENT.md).
+
+---
+
+## 12. CI/CD Pipeline
+
+The repository includes a Jenkins pipeline designed to automate application build, testing and disposable environment startup.
+
+```mermaid
+flowchart LR
+    A[Source Code] --> B[Maven Build]
+    B --> C[Automated Tests]
+    C --> D[Application Packaging]
+    D --> E[Container Build]
+    E --> F[Disposable Environment]
+    F --> G[Application Validation]
+```
+
+### Pipeline Objectives
+
+- Repeatable application builds
+- Automated quality checks
+- Consistent application packaging
+- Containerized execution
+- Reduced manual deployment effort
+- Reproducible development environments
+
+The pipeline configuration is included; complete container-based execution remains pending verification.
+
+---
+
+## 13. Monitoring & Observability
+
+ShopSphere includes monitoring configurations designed to provide visibility into application behavior.
+
+### Observability Components
+
+- Spring Boot Actuator
+- Prometheus metrics collection
+- Grafana dashboards
+- Request correlation IDs
+- Service health endpoints
+
+These components provide a foundation for monitoring application health, request behavior and service-level performance.
+
+---
+
+## 14. Testing Strategy
+
+The project includes multiple testing approaches covering application logic, integration behavior and end-to-end workflows.
+
+| Testing Layer | Technology |
 |---|---|
-| ~40% reduction in product search latency | **10.36% p95 reduction** (51.878 → 46.505 ms; 300 requests per arm) |
-| ~1.5x higher concurrent order processing | **1.14×** (3.941 → 4.483 confirmed orders/s; 30/30 confirmed per arm) |
+| Unit Testing | JUnit 5 |
+| Mocking | Mockito |
+| Integration Testing | Testcontainers |
+| API Smoke Testing | Python |
+| Browser Automation | Playwright |
+| Performance Experiments | Local benchmark scripts |
+| Load Testing Protocol | k6 |
 
-Both targets were missed in the native local trials. Report the measured values only with their workload and environment qualifications. Raw measurements, SQL query plan and limitations are in [docs/VERIFICATION.md](docs/VERIFICATION.md). The k6 protocol is also supplied for a clean, matched-environment benchmark.
+### Verified Business Workflows
 
-## Deployment
-For remote development without local Docker or disk space, see [GitHub Codespaces demo](docs/CODESPACES_DEMO.md). This uses the real stack and has a limited free quota; it is not always-on hosting.
+- Customer registration and login
+- JWT-protected API access
+- Product browsing and search
+- Shopping cart operations
+- Successful sandbox checkout
+- Failed sandbox checkout
+- Inventory compensation
+- Order confirmation
+- Administrative operations
 
-For a zero-budget, low-traffic public demonstration, see [free demo deployment](docs/FREE_DEMO_DEPLOYMENT.md). The optional profile and secret initializer are included; external deployment remains unverified.
+Native runtime and API smoke tests passed. Full Maven reactor verification and Docker-based integration execution remain pending.
 
-Local Docker Compose includes the gateway, seven business services, frontend, PostgreSQL, Redis, Kafka, Prometheus and Grafana. Kubernetes manifests and S3 CloudFormation template are under infra/k8s. AWS EKS/RDS/MSK/ElastiCache/ECR/ALB deployment steps and secure-secret considerations are in docs/AWS_DEPLOYMENT.md. Jenkinsfile builds, tests and launches a disposable local stack.
+---
 
-## Known limitations / production hardening
-- Payment is a built-in deterministic sandbox, not a third-party payment gateway. No real card data is accepted.
-- Single local DB host/broker, common local DB principal, shared JWT HMAC key, no TLS inside local Compose. Use per-service credentials, TLS, asymmetric JWT keys, private networks and hardened secrets in real deployment.
-- Saga uses at-least-once events, outbox and deduplication; no automated stuck-saga reconciliation, refund workflow, schema registry or DLT replay CLI.
-- Idempotency keys use canonical request fingerprints to reject changed requests; the browser checkout key is not persistent across reloads.
-- Cache-version invalidation can be delayed by Redis outages; TTL bounds ordinary stale data. No distributed cache stampede lock.
-- Shipping, reviews and in-app notifications are functional APIs, not integrated courier, email or verified-purchase systems. Product and stock creation are separate admin operations.
-- Product search is text/category/sort with pagination, not a full search engine; admin charts are simple daily bars with hover values, and customer management is read/search only.
-- Security threat modeling, penetration test, production scale, external cloud provisioning, production-scale benchmarks and container/cloud verification remain to be done.
-- User access tokens are in sessionStorage for demo simplicity; a production refresh cookie design and CSP are recommended.
-- Native runtime and API smoke passed; a full Maven reactor build and Docker Compose packaging are still required before confirming the documented container deployment.
-- Public product images represent demo goods; no real commerce, refunds, tax, logistics or billing.
+## 15. Getting Started
 
-## Interview prep
-[68 project-specific interview questions and answers](INTERVIEW_GUIDE.md) explain implementation, trade-offs, failures and verification boundaries.
+### Prerequisites
+
+- Java 21
+- Maven 3.9+
+- Docker Engine
+- Docker Compose v2
+- Node.js
+- Recommended system memory: 12–16 GB
+
+### Clone the Repository
+
+```bash
+git clone https://github.com/rishabhsaxena604-stack/ShopSphere.git
+
+cd ShopSphere
+```
+
+### Start with Docker Compose
+
+```bash
+cp .env.example .env
+
+docker compose up -d --build
+
+docker compose ps
+```
+
+Docker Compose is the intended packaged startup method. Container packaging has not yet been fully verified.
+
+### Application Endpoints
+
+| Application | Endpoint |
+|---|---|
+| Customer Storefront | http://localhost:3000 |
+| API Gateway | http://localhost:8080 |
+| Prometheus | http://localhost:9090 |
+| Grafana | http://localhost:3001 |
+
+### Stop the Application
+
+```bash
+docker compose down
+```
+
+### Reset Local Data
+
+```bash
+docker compose down -v
+```
+
+Warning: resetting volumes permanently removes the associated local application data.
+
+---
+
+## 16. Demo Access
+
+### Customer Access
+
+Create a customer account directly through the registration interface.
+
+### Administrative Access
+
+- Email: admin@shopsphere.local
+- Password: Configured through `DEMO_ADMIN_PASSWORD`
+
+The example environment contains a demonstration password for local development only. Change it before exposing the application to any external network.
+
+### GitHub Codespaces
+
+The application can also be explored through a remote development environment without requiring local Docker installation.
+
+See [GitHub Codespaces Demo Guide](docs/CODESPACES_DEMO.md).
+
+Codespaces provides a development environment rather than permanent public application hosting.
+
+---
+
+## 17. Technical Documentation
+
+| Document | Description |
+|---|---|
+| [Architecture](docs/ARCHITECTURE.md) | System architecture, ER diagrams and sequence diagrams |
+| [API Reference](docs/API.md) | REST API contracts and endpoints |
+| [Verification Report](docs/VERIFICATION.md) | Runtime verification, benchmark evidence and limitations |
+| [AWS Deployment](docs/AWS_DEPLOYMENT.md) | Target cloud infrastructure and deployment strategy |
+| [Codespaces Demo](docs/CODESPACES_DEMO.md) | Remote development and demonstration |
+| [Free Demo Deployment](docs/FREE_DEMO_DEPLOYMENT.md) | Optional low-budget hosting strategy |
+| [Benchmark Protocol](benchmarks/README.md) | Reproducible performance testing methodology |
+| [Image Credits](docs/IMAGE_CREDITS.md) | Attribution for illustrative product images |
+
+---
+
+## 18. Verification & Engineering Transparency
+
+ShopSphere is an independently developed portfolio implementation designed to demonstrate practical software engineering capabilities.
+
+| Component | Verification Status |
+|---|---|
+| Eight Java Services | Verified on native runtime |
+| PostgreSQL Integration | Verified |
+| Redis Integration | Verified |
+| Kafka Messaging | Verified |
+| End-to-End Checkout | Verified |
+| Sandbox Payment Success and Failure | Verified |
+| Inventory Compensation | Verified |
+| Browser Workflows | Verified |
+| Local Performance Benchmarks | Measured |
+| Docker Compose Packaging | Pending Verification |
+| Full Maven Reactor Build | Pending Verification |
+| Kubernetes Deployment | Configuration Provided |
+| AWS Deployment | Architecture and Documentation Provided |
+| Production Security Certification | Not Performed |
+| Production-Scale Load Testing | Not Performed |
+
+The repository intentionally distinguishes implemented functionality, verified behavior, infrastructure configuration and future production-hardening requirements.
+
+No fabricated benchmark values, production traffic claims or commercial transaction volumes are presented.
+
+---
+
+## 19. Future Enhancements
+
+The following improvements represent the next stage of engineering maturity:
+
+- Automated stuck-Saga reconciliation
+- Refund and payment reconciliation workflows
+- Third-party payment gateway integration
+- Kafka Schema Registry
+- Dead-letter event replay tooling
+- Distributed tracing with OpenTelemetry
+- Asymmetric JWT signing
+- TLS-enabled service communication
+- Hardened secret management
+- Distributed cache stampede protection
+- Persistent browser checkout idempotency keys
+- Production-grade refresh token cookie architecture
+- Automated security scanning and penetration testing
+- Production-scale performance and resilience testing
+- Verified Kubernetes and AWS deployment
+- External logistics and email integrations
+
+---
+
+## 20. Engineering Competencies Demonstrated
+
+ShopSphere demonstrates practical implementation across the following software engineering domains:
+
+**Backend Development:** Java, Spring Boot, REST APIs, database transactions, persistence and business logic.
+
+**Distributed Systems:** Microservices, asynchronous messaging, eventual consistency, Saga orchestration, transactional outbox and idempotency.
+
+**Performance Engineering:** Redis caching, SQL analysis, concurrency control, latency measurement and throughput benchmarking.
+
+**Full-Stack Development:** React, TypeScript, responsive interfaces, authentication flows and administrative applications.
+
+**DevOps & Cloud Engineering:** Containerization configuration, Kubernetes manifests, CI/CD pipelines, AWS architecture and monitoring.
+
+**Software Quality:** Automated testing, browser validation, technical documentation, reproducibility and transparent reporting of engineering limitations.
+
+---
+
+## 21. About the Developer
+
+### Rishabh Saxena
+
+**Full Stack Java Developer | Backend Engineering | Microservices | Distributed Systems | AI Integration**
+
+Software engineering professional with approximately three years of experience at Tata Consultancy Services, specializing in Java full-stack development, Spring Boot, microservices, REST APIs, cloud-native technologies and modern enterprise application engineering.
+
+ShopSphere is an independent portfolio project created to demonstrate practical engineering capabilities beyond isolated coding exercises, with particular emphasis on system design, distributed transactions, application reliability and end-to-end product development.
+
+**Professional Profiles**
+
+- [GitHub](https://github.com/rishabhsaxena604-stack)
+- [LinkedIn](https://www.linkedin.com/in/rishabh-saxena-7b979322b/)
+- [ShopSphere Repository](https://github.com/rishabhsaxena604-stack/ShopSphere)
+
+---
+
+**ShopSphere — Engineering a modern e-commerce platform through distributed architecture, reliable transaction processing and cloud-native design.**
+
+
